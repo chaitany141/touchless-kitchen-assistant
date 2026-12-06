@@ -13,6 +13,7 @@ import {
   resolveCommand,
 } from '../services/commandService';
 import { formatCallDuration, SAMPLE_CALLERS } from '../services/callService';
+import { resolveApiBaseUrl, toWebSocketUrl } from '../config/apiConfig';
 
 function createBaseLandmarks(centerX = 0.5, centerY = 0.7) {
   const pts = Array.from({ length: 21 }, () => ({ x: centerX, y: centerY }));
@@ -182,5 +183,37 @@ describe('Call service helpers', () => {
     expect(formatCallDuration(0)).toBe('00:00');
     expect(formatCallDuration(65)).toBe('01:05');
     expect(SAMPLE_CALLERS.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('API configuration', () => {
+  it('uses VITE_API_URL and prevents localhost in production', () => {
+    expect(
+      resolveApiBaseUrl({
+        viteApiUrl: 'https://touchless-kitchen-assistant.onrender.com/',
+        isProd: true,
+      })
+    ).toBe('https://touchless-kitchen-assistant.onrender.com');
+
+    expect(
+      resolveApiBaseUrl({
+        viteApiUrl: 'http://localhost:8000',
+        isProd: true,
+      })
+    ).toBe('https://touchless-kitchen-assistant.onrender.com');
+
+    expect(
+      resolveApiBaseUrl({
+        viteApiUrl: '',
+        isProd: true,
+      })
+    ).toBe('https://touchless-kitchen-assistant.onrender.com');
+  });
+
+  it('converts HTTPS/HTTP URLs to WSS/WS for WebSockets', () => {
+    expect(toWebSocketUrl('https://touchless-kitchen-assistant.onrender.com')).toBe(
+      'wss://touchless-kitchen-assistant.onrender.com'
+    );
+    expect(toWebSocketUrl('http://example.com/ws')).toBe('ws://example.com/ws');
   });
 });

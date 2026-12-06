@@ -1,28 +1,50 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+import { buildApiUrl } from '../config/apiConfig';
+
+const DEFAULT_TIMEOUT_MS = 20000;
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE_URL}/api${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
-    ...options,
-  });
+  const controller = new AbortController();
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-  if (!response.ok) {
-    let message = `Request failed (${response.status})`;
-    try {
-      const data = await response.json();
-      if (data?.detail) {
-        message = typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail);
+  try {
+    const response = await fetch(buildApiUrl(path), {
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.headers || {}),
+      },
+      ...options,
+      signal: options.signal || controller.signal,
+    });
+
+    if (!response.ok) {
+      let message = `Request failed (${response.status})`;
+      try {
+        const data = await response.json();
+        if (data?.detail) {
+          message =
+            typeof data.detail === 'string' ? data.detail : JSON.stringify(data.detail);
+        }
+      } catch {
+        // Keep generic HTTP error message when response body is not JSON.
       }
-    } catch {
-      // Keep generic HTTP error message when response body is not JSON.
+      throw new Error(message);
     }
-    throw new Error(message);
-  }
 
-  return response.json();
+    return response.json();
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new Error('Backend request timed out. The server may still be waking up.');
+    }
+    if (err instanceof TypeError) {
+      throw new Error(
+        'Unable to reach the backend API. Check your connection or backend CORS configuration.'
+      );
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 export const apiService = {

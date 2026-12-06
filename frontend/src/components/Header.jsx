@@ -1,4 +1,4 @@
-import { Menu, Settings as SettingsIcon, Video, VideoOff, ShieldCheck } from 'lucide-react';
+import { Loader2, Menu, Settings as SettingsIcon, Video, VideoOff, ShieldCheck } from 'lucide-react';
 import { CAMERA_STATUS } from '../services/cameraService';
 
 const CAMERA_BADGE_MAP = {
@@ -49,12 +49,14 @@ const CAMERA_BADGE_MAP = {
 export default function Header({
   assistantActive,
   cameraStatus,
-  backendHealthy,
+  backendStatus,
   onOpenMobileMenu,
   onOpenSettings,
 }) {
   const camBadge = CAMERA_BADGE_MAP[cameraStatus] || CAMERA_BADGE_MAP[CAMERA_STATUS.DISCONNECTED];
   const CamIcon = camBadge.Icon;
+  const isCheckingApi = backendStatus === 'checking';
+  const isApiHealthy = backendStatus === 'healthy';
 
   return (
     <header className="h-16 bg-surface/90 backdrop-blur border-b border-border px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0">
@@ -81,14 +83,24 @@ export default function Header({
       <div className="flex items-center gap-2.5 shrink-0">
         <div
           className={`hidden md:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
-            backendHealthy
+            isCheckingApi
               ? 'bg-elevated border-border text-slate-300'
-              : 'bg-rose-500/10 border-rose-500/25 text-rose-300'
+              : isApiHealthy
+                ? 'bg-elevated border-border text-slate-300'
+                : 'bg-rose-500/10 border-rose-500/25 text-rose-300'
           }`}
           title="FastAPI Backend Status"
         >
-          <ShieldCheck className={`h-3.5 w-3.5 ${backendHealthy ? 'text-accent' : 'text-rose-400'}`} />
-          <span>{backendHealthy ? 'API Ready' : 'API Offline'}</span>
+          {isCheckingApi ? (
+            <Loader2 className="h-3.5 w-3.5 text-accent animate-spin" />
+          ) : (
+            <ShieldCheck
+              className={`h-3.5 w-3.5 ${isApiHealthy ? 'text-accent' : 'text-rose-400'}`}
+            />
+          )}
+          <span>
+            {isCheckingApi ? 'Checking API...' : isApiHealthy ? 'API Ready' : 'API Offline'}
+          </span>
         </div>
 
         <div

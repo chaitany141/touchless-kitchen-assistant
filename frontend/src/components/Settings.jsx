@@ -1,7 +1,14 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, RotateCcw, Save } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, RefreshCw, RotateCcw, Save } from 'lucide-react';
 
-export default function Settings({ settings, onSaveSettings, saving }) {
+export default function Settings({
+  settings,
+  loading,
+  loadError,
+  onRetryLoad,
+  onSaveSettings,
+  saving,
+}) {
   const [form, setForm] = useState(settings);
   const [savedNotice, setSavedNotice] = useState(false);
   const [error, setError] = useState(null);
@@ -11,9 +18,36 @@ export default function Settings({ settings, onSaveSettings, saving }) {
   }, [settings]);
 
   if (!form) {
+    if (loadError && !loading) {
+      return (
+        <div className="max-w-3xl rounded-2xl border border-rose-500/30 bg-surface p-6 space-y-3">
+          <div className="flex items-start gap-2.5 text-xs text-rose-300">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-rose-200">
+                Unable to load settings from backend
+              </p>
+              <p className="mt-1 text-rose-300/90">{loadError}</p>
+            </div>
+          </div>
+          {onRetryLoad && (
+            <button
+              type="button"
+              onClick={onRetryLoad}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-elevated px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-accent/50 transition-colors"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Retry
+            </button>
+          )}
+        </div>
+      );
+    }
+
     return (
-      <div className="rounded-2xl border border-border bg-surface p-6 text-xs text-slate-400">
-        Loading gesture configuration from backend...
+      <div className="max-w-3xl rounded-2xl border border-border bg-surface p-6 flex items-center gap-2.5 text-xs text-slate-300">
+        <Loader2 className="h-4 w-4 text-accent animate-spin shrink-0" />
+        <span>Loading gesture configuration from backend...</span>
       </div>
     );
   }

@@ -36,7 +36,8 @@ export default function App() {
   const [activeView, setActiveView] = useState('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [backendHealthy, setBackendHealthy] = useState(false);
+  const [backendStatus, setBackendStatus] = useState('checking');
+  const [backendError, setBackendError] = useState(null);
   const [settings, setSettings] = useState(null);
   const [savingSettings, setSavingSettings] = useState(false);
 
@@ -107,29 +108,25 @@ export default function App() {
     ]);
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    async function bootstrap() {
-      try {
-        const [healthData, settingsData] = await Promise.all([
-          apiService.getHealth(),
-          apiService.getSettings(),
-        ]);
-        if (!cancelled) {
-          setBackendHealthy(healthData?.status === 'healthy');
-          setSettings(settingsData);
-        }
-      } catch {
-        if (!cancelled) {
-          setBackendHealthy(false);
-        }
-      }
+  const loadBackendState = useCallback(async () => {
+    setBackendStatus('checking');
+    setBackendError(null);
+    try {
+      const [healthData, settingsData] = await Promise.all([
+        apiService.getHealth(),
+        apiService.getSettings(),
+      ]);
+      setBackendStatus(healthData?.status === 'healthy' ? 'healthy' : 'offline');
+      setSettings(settingsData);
+    } catch (err) {
+      setBackendStatus('offline');
+      setBackendError(err?.message || 'Unable to connect to the FastAPI backend.');
     }
-    bootstrap();
-    return () => {
-      cancelled = true;
-    };
   }, []);
+
+  useEffect(() => {
+    loadBackendState();
+  }, [loadBackendState]);
 
   useEffect(() => {
     if (callState !== CALL_STATE.ACTIVE) {
@@ -365,9 +362,11 @@ export default function App() {
 
       try {
         await apiService.startSession(label);
-        setBackendHealthy(true);
-      } catch {
-        setBackendHealthy(false);
+        setBackendStatus('healthy');
+        setBackendError(null);
+      } catch (sessionErr) {
+        setBackendStatus('offline');
+        setBackendError(sessionErr?.message || 'Session sync failed.');
       }
     } catch (err) {
       stopDetectionLoop();
@@ -424,9 +423,11 @@ export default function App() {
 
     try {
       await apiService.stopSession();
-      setBackendHealthy(true);
-    } catch {
-      setBackendHealthy(false);
+      setBackendStatus('healthy');
+      setBackendError(null);
+    } catch (sessionErr) {
+      setBackendStatus('offline');
+      setBackendError(sessionErr?.message || 'Session stop sync failed.');
     }
   };
 
@@ -435,8 +436,13 @@ export default function App() {
     try {
       const updated = await apiService.updateSettings(nextSettings);
       setSettings(updated);
-      setBackendHealthy(true);
+      setBackendStatus('healthy');
+      setBackendError(null);
       addLog('Settings Updated', 'Gesture thresholds saved to backend.');
+    } catch (err) {
+      setBackendStatus('offline');
+      setBackendError(err?.message || 'Failed to save settings.');
+      throw err;
     } finally {
       setSavingSettings(false);
     }
@@ -518,6 +524,9 @@ export default function App() {
         return (
           <Settings
             settings={settings}
+            loading={backendStatus === 'checking'}
+            loadError={backendError}
+            onRetryLoad={loadBackendState}
             onSaveSettings={handleSaveSettings}
             saving={savingSettings}
           />
@@ -553,12 +562,28 @@ export default function App() {
         <Header
           assistantActive={assistantActive}
           cameraStatus={cameraStatus}
-          backendHealthy={backendHealthy}
+          backendStatus={backendStatus}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onOpenSettings={() => setActiveView('settings')}
         />
 
-        <main className="flex-1 p-4 sm:p-6 overflow-y-auto">{renderContent()}</main>
+        <main className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4">
+          {backendStatus === 'offline' && backendError && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+              <span>
+                Backend API unavailable: <span className="text-rose-300">{backendError}</span>
+              </span>
+              <button
+                type="button"
+                onClick={loadBackendState}
+                className="rounded-lg border border-rose-400/30 bg-rose-500/15 px-3 py-1 font-medium text-rose-100 hover:bg-rose-500/25 transition-colors"
+              >
+                Retry Connection
+              </button>
+            </div>
+          )}
+          {renderContent()}
+        </main>
       </div>
     </div>
   );

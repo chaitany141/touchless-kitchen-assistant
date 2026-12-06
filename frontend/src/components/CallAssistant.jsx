@@ -14,6 +14,7 @@ import {
   isWebRTCSupported,
   SAMPLE_CALLERS,
 } from '../services/callService';
+import { toWebSocketUrl } from '../config/apiConfig';
 
 export default function CallAssistant({
   callState,
@@ -192,8 +193,8 @@ export default function CallAssistant({
               <input
                 type="text"
                 value={signalingUrl}
-                onChange={(e) => onChangeSignalingUrl(e.target.value)}
-                placeholder="wss://signaling.example.com"
+                onChange={(e) => onChangeSignalingUrl(toWebSocketUrl(e.target.value))}
+                placeholder="wss://touchless-kitchen-assistant.onrender.com/ws"
                 className="w-full rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-accent"
               />
               <p className="text-[11px] text-slate-500">

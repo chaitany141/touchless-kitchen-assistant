@@ -18,7 +18,7 @@ import {
 } from '../services/youtubeService';
 
 const DEFAULT_SAMPLE_VIDEOS = [
-  { label: 'Pasta Recipe Demo', id: 'bJUiWdM__Qw' },
+  { label: 'Pasta Recipe Demo', id: 'Fb_IljnhwTo' },
   { label: 'Knife Skills Tutorial', id: 'G-Fg7l7G1zw' },
 ];
 
@@ -244,160 +244,171 @@ export default function YouTubePlayer({
   };
 
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5 shadow-sm space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <section className="panel overflow-hidden">
+      <div className="panel-header">
         <div>
-          <h2 className="text-sm font-semibold text-slate-100">Cooking Video Player</h2>
-          <p className="text-xs text-slate-400">
-            Control playback with gestures or manual buttons below
+          <h2 className="panel-title">Cooking Video Player</h2>
+          <p className="panel-subtitle">
+            Control playback with hand gestures or transport controls
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {DEFAULT_SAMPLE_VIDEOS.map((sample) => (
-            <button
-              key={sample.id}
-              type="button"
-              onClick={() => {
-                setUrlInput(`https://www.youtube.com/watch?v=${sample.id}`);
-                setUrlError(null);
-                onChangeVideoId(sample.id);
-              }}
-              className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                videoId === sample.id
-                  ? 'border-accent/40 bg-accent-soft text-accent'
-                  : 'border-border bg-elevated text-slate-300 hover:text-slate-100'
-              }`}
-            >
-              {sample.label}
-            </button>
-          ))}
+        <div className="inline-flex flex-wrap items-center rounded-lg border border-border bg-canvas/70 p-0.5">
+          {DEFAULT_SAMPLE_VIDEOS.map((sample) => {
+            const active = videoId === sample.id;
+            return (
+              <button
+                key={sample.id}
+                type="button"
+                onClick={() => {
+                  setUrlInput(`https://www.youtube.com/watch?v=${sample.id}`);
+                  setUrlError(null);
+                  onChangeVideoId(sample.id);
+                }}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
+                  active
+                    ? 'bg-elevated text-zinc-100'
+                    : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+              >
+                {sample.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <form onSubmit={handleLoadSubmit} className="flex flex-col sm:flex-row gap-2">
-        <div className="relative flex-1">
-          <Link2 className="h-4 w-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={urlInput}
-            onChange={(e) => setUrlInput(e.target.value)}
-            placeholder="Paste a YouTube cooking video URL..."
-            className="w-full rounded-xl border border-border bg-canvas pl-9 pr-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-accent"
-          />
-        </div>
-        <button
-          type="submit"
-          className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-accent-hover transition-colors shrink-0"
-        >
-          Load Video
-        </button>
-      </form>
+      <div className="p-5 space-y-3.5">
+        <form onSubmit={handleLoadSubmit} className="flex flex-col sm:flex-row gap-2">
+          <div className="relative flex-1">
+            <Link2 className="h-3.5 w-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              placeholder="Paste a YouTube cooking video URL..."
+              aria-label="YouTube cooking video URL"
+              className="field-input w-full pl-9 pr-3 py-2 text-[12px]"
+            />
+          </div>
+          <button
+            type="submit"
+            className="btn-primary px-4 py-2 shrink-0"
+          >
+            Load Video
+          </button>
+        </form>
 
-      {urlError && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{urlError}</span>
-        </div>
-      )}
-
-      {playerError && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{playerError}</span>
-        </div>
-      )}
-
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border bg-canvas">
-        {videoId ? (
-          <div ref={containerRef} className="h-full w-full" />
-        ) : (
-          <div className="h-full w-full flex flex-col items-center justify-center p-6 text-center">
-            <Youtube className="h-8 w-8 text-slate-500 mb-2" />
-            <p className="text-sm font-medium text-slate-200">No cooking video loaded</p>
-            <p className="mt-1 text-xs text-slate-400">
-              Paste a YouTube URL above or select a sample recipe video.
-            </p>
+        {urlError && (
+          <div className="flex items-center gap-2 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-[12px] text-rose-200">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-400" />
+            <span>{urlError}</span>
           </div>
         )}
-      </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={togglePlay}
-            disabled={!playerReady}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-elevated px-3 py-1.5 text-xs font-medium text-slate-100 hover:border-accent/50 transition-colors disabled:opacity-40"
-          >
-            {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-            {isPlaying ? 'Pause' : 'Play'}
-          </button>
+        {playerError && (
+          <div className="flex items-center gap-2 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-[12px] text-rose-200">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-400" />
+            <span>{playerError}</span>
+          </div>
+        )}
 
-          <button
-            type="button"
-            onClick={() => seekBy(-seekSeconds)}
-            disabled={!playerReady}
-            className="inline-flex items-center gap-1 rounded-lg border border-border bg-elevated px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-accent/50 transition-colors disabled:opacity-40"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            -{seekSeconds}s
-          </button>
-
-          <button
-            type="button"
-            onClick={() => seekBy(seekSeconds)}
-            disabled={!playerReady}
-            className="inline-flex items-center gap-1 rounded-lg border border-border bg-elevated px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-accent/50 transition-colors disabled:opacity-40"
-          >
-            <RotateCw className="h-3.5 w-3.5" />
-            +{seekSeconds}s
-          </button>
-
-          <button
-            type="button"
-            onClick={() => adjustVolume(-volumeStep)}
-            disabled={!playerReady}
-            className="inline-flex items-center gap-1 rounded-lg border border-border bg-elevated px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-accent/50 transition-colors disabled:opacity-40"
-            title="Decrease Volume"
-          >
-            <VolumeX className="h-3.5 w-3.5" />
-            Vol -
-          </button>
-
-          <button
-            type="button"
-            onClick={() => adjustVolume(volumeStep)}
-            disabled={!playerReady}
-            className="inline-flex items-center gap-1 rounded-lg border border-border bg-elevated px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-accent/50 transition-colors disabled:opacity-40"
-            title="Increase Volume"
-          >
-            <Volume2 className="h-3.5 w-3.5" />
-            Vol +
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleSubtitles}
-            disabled={!playerReady}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-40 ${
-              subtitlesOn
-                ? 'border-accent/40 bg-accent-soft text-accent'
-                : 'border-border bg-elevated text-slate-200 hover:border-accent/50'
-            }`}
-          >
-            <Captions className="h-3.5 w-3.5" />
-            Subtitles
-          </button>
+        <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-canvas">
+          {videoId ? (
+            <div ref={containerRef} className="h-full w-full" />
+          ) : (
+            <div className="h-full w-full flex flex-col items-center justify-center p-6 text-center">
+              <div className="h-10 w-10 rounded-lg bg-elevated border border-border flex items-center justify-center text-zinc-400 mb-3">
+                <Youtube className="h-4 w-4" />
+              </div>
+              <p className="text-[13px] font-medium text-zinc-200">No cooking video loaded</p>
+              <p className="mt-1 text-[12px] text-zinc-400">
+                Paste a YouTube URL above or select a sample recipe video.
+              </p>
+            </div>
+          )}
         </div>
 
-        <div className="flex items-center gap-3 text-[11px] text-slate-400">
-          <span>
-            Volume: <strong className="text-slate-200">{volume}%</strong>
-          </span>
-          <span>
-            Captions: <strong className="text-slate-200">{subtitleStatus}</strong>
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-canvas/60 px-3 py-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={togglePlay}
+              disabled={!playerReady}
+              className="btn-secondary px-2.5 py-1.5"
+            >
+              {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {isPlaying ? 'Pause' : 'Play'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => seekBy(-seekSeconds)}
+              disabled={!playerReady}
+              className="btn-secondary px-2.5 py-1.5 font-mono tabular-nums"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              -{seekSeconds}s
+            </button>
+
+            <button
+              type="button"
+              onClick={() => seekBy(seekSeconds)}
+              disabled={!playerReady}
+              className="btn-secondary px-2.5 py-1.5 font-mono tabular-nums"
+            >
+              <RotateCw className="h-3.5 w-3.5" />
+              +{seekSeconds}s
+            </button>
+
+            <span className="hidden sm:inline-block h-4 w-px bg-border mx-1" aria-hidden="true" />
+
+            <button
+              type="button"
+              onClick={() => adjustVolume(-volumeStep)}
+              disabled={!playerReady}
+              className="btn-secondary px-2.5 py-1.5"
+              title="Decrease Volume"
+            >
+              <VolumeX className="h-3.5 w-3.5" />
+              Vol -
+            </button>
+
+            <button
+              type="button"
+              onClick={() => adjustVolume(volumeStep)}
+              disabled={!playerReady}
+              className="btn-secondary px-2.5 py-1.5"
+              title="Increase Volume"
+            >
+              <Volume2 className="h-3.5 w-3.5" />
+              Vol +
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleSubtitles}
+              disabled={!playerReady}
+              aria-pressed={subtitlesOn}
+              className={`btn-base px-2.5 py-1.5 border ${
+                subtitlesOn
+                  ? 'border-accent/35 bg-accent-soft text-accent-text'
+                  : 'border-border bg-elevated text-zinc-200 hover:bg-subtle hover:border-border-strong'
+              }`}
+            >
+              <Captions className="h-3.5 w-3.5" />
+              Subtitles
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3 text-[11px] text-zinc-500">
+            <span>
+              Vol <strong className="font-mono font-medium text-zinc-200 tabular-nums">{volume}%</strong>
+            </span>
+            <span>
+              Captions <strong className="font-medium text-zinc-200">{subtitleStatus}</strong>
+            </span>
+          </div>
         </div>
       </div>
     </section>

@@ -13,7 +13,7 @@ export default function Dashboard({
   activeGesture,
 }) {
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+    <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
       <div className="xl:col-span-7 space-y-5">
         <GestureRecognition {...gestureProps} />
         <YouTubePlayer {...youtubeProps} />

@@ -18,7 +18,7 @@ export default function CameraPreview({
     cameraStatus === CAMERA_STATUS.ERROR;
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border bg-canvas">
+    <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border bg-canvas">
       <video
         ref={videoRef}
         autoPlay
@@ -37,8 +37,8 @@ export default function CameraPreview({
       />
 
       {isConnected && (
-        <div className="absolute top-3 left-3 inline-flex items-center gap-2 rounded-full bg-canvas/80 backdrop-blur border border-border px-2.5 py-1 text-[11px] font-medium text-slate-200">
-          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+        <div className="absolute top-3 left-3 inline-flex items-center gap-2 rounded-md bg-canvas/85 backdrop-blur-md border border-border px-2.5 py-1 text-[11px] font-medium text-zinc-200">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
           <span>Live Local Feed</span>
         </div>
       )}
@@ -47,35 +47,35 @@ export default function CameraPreview({
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
           {isRequesting ? (
             <>
-              <Loader2 className="h-8 w-8 text-accent animate-spin mb-3" />
-              <p className="text-sm font-medium text-slate-200">
+              <Loader2 className="h-6 w-6 text-accent-text animate-spin mb-3" />
+              <p className="text-[13px] font-medium text-zinc-200">
                 Requesting webcam permission...
               </p>
-              <p className="mt-1 text-xs text-slate-400 max-w-sm">
+              <p className="mt-1 text-[12px] text-zinc-400 max-w-sm">
                 Confirm camera access in your browser prompt to start the preview.
               </p>
             </>
           ) : hasError ? (
             <>
-              <div className="h-11 w-11 rounded-full bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400 mb-3">
+              <div className="h-10 w-10 rounded-lg bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400 mb-3">
                 {cameraStatus === CAMERA_STATUS.DENIED ? (
-                  <CameraOff className="h-5 w-5" />
+                  <CameraOff className="h-4 w-4" />
                 ) : (
-                  <AlertTriangle className="h-5 w-5" />
+                  <AlertTriangle className="h-4 w-4" />
                 )}
               </div>
-              <p className="text-sm font-medium text-slate-100">
+              <p className="text-[13px] font-medium text-zinc-100">
                 {cameraStatus === CAMERA_STATUS.DENIED
                   ? 'Camera Access Denied'
                   : 'Camera Unavailable'}
               </p>
-              <p className="mt-1.5 text-xs text-slate-400 max-w-sm leading-relaxed">
+              <p className="mt-1 text-[12px] text-zinc-400 max-w-sm leading-relaxed">
                 {cameraError}
               </p>
               <button
                 type="button"
                 onClick={onStartCamera}
-                className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border bg-elevated px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-accent/50 transition-colors"
+                className="mt-4 btn-secondary px-3 py-1.5"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Retry Camera
@@ -83,14 +83,14 @@ export default function CameraPreview({
             </>
           ) : (
             <>
-              <div className="h-11 w-11 rounded-full bg-elevated border border-border flex items-center justify-center text-slate-400 mb-3">
-                <Camera className="h-5 w-5" />
+              <div className="h-10 w-10 rounded-lg bg-elevated border border-border flex items-center justify-center text-zinc-400 mb-3">
+                <Camera className="h-4 w-4" />
               </div>
-              <p className="text-sm font-medium text-slate-200">
+              <p className="text-[13px] font-medium text-zinc-200">
                 Camera is on standby
               </p>
-              <p className="mt-1 text-xs text-slate-400 max-w-sm leading-relaxed">
-                Click <span className="text-slate-200 font-medium">Start Assistant</span> to
+              <p className="mt-1 text-[12px] text-zinc-400 max-w-sm leading-relaxed">
+                Click <span className="text-zinc-200 font-medium">Start Assistant</span> to
                 grant webcam permission and preview your hand workspace locally.
               </p>
             </>

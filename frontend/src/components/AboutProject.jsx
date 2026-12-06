@@ -30,30 +30,34 @@ const HIGHLIGHTS = [
 export default function AboutProject() {
   return (
     <section className="max-w-4xl space-y-5">
-      <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm space-y-3">
-        <h2 className="text-base font-semibold text-slate-100">
-          About Touchless Kitchen Assistant
-        </h2>
-        <p className="text-xs leading-relaxed text-slate-300">
+      <div className="panel p-6 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[15px] font-semibold tracking-tight text-zinc-100">
+            About Touchless Kitchen Assistant
+          </h2>
+          <span className="rounded-md border border-border bg-elevated px-2.5 py-0.5 font-mono text-[11px] text-zinc-400">
+            React · MediaPipe WASM · FastAPI
+          </span>
+        </div>
+        <p className="text-[13px] leading-relaxed text-zinc-300 max-w-3xl">
           Touchless Kitchen Assistant is a BE final-year engineering project designed to let cooks
           control instructional videos and browser-based calls without touching their device while
           handling ingredients, kneading dough, or washing vegetables.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {HIGHLIGHTS.map(({ title, description, icon: Icon }) => (
-          <div
-            key={title}
-            className="rounded-2xl border border-border bg-surface p-5 shadow-sm space-y-2"
-          >
-            <div className="h-9 w-9 rounded-xl bg-accent-soft border border-accent/25 flex items-center justify-center text-accent">
-              <Icon className="h-4 w-4" />
+      <div className="panel overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-border">
+          {HIGHLIGHTS.map(({ title, description, icon: Icon }) => (
+            <div key={title} className="bg-surface p-5 space-y-2.5">
+              <div className="h-8 w-8 rounded-lg bg-elevated border border-border flex items-center justify-center text-accent-text">
+                <Icon className="h-4 w-4" />
+              </div>
+              <h3 className="text-[13px] font-semibold text-zinc-100">{title}</h3>
+              <p className="text-[12px] leading-relaxed text-zinc-400">{description}</p>
             </div>
-            <h3 className="text-sm font-semibold text-slate-100">{title}</h3>
-            <p className="text-xs leading-relaxed text-slate-400">{description}</p>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   );

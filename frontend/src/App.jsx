@@ -53,7 +53,7 @@ export default function App() {
   const [detectedGesture, setDetectedGesture] = useState(null);
   const [confidence, setConfidence] = useState(0);
 
-  const [videoId, setVideoId] = useState('bJUiWdM__Qw');
+  const [videoId, setVideoId] = useState('Fb_IljnhwTo');
   const [activityLogs, setActivityLogs] = useState([]);
 
   // Call Assistant state (independent from YouTube media controls)
@@ -506,18 +506,26 @@ export default function App() {
     switch (activeView) {
       case 'gestures':
         return (
-          <div className="space-y-5">
+          <div className="max-w-5xl space-y-5">
             <GestureRecognition {...gestureProps} />
             <GestureGuide activeGesture={detectedGesture} />
           </div>
         );
       case 'videos':
-        return <YouTubePlayer {...youtubeProps} />;
+        return (
+          <div className="max-w-5xl">
+            <YouTubePlayer {...youtubeProps} />
+          </div>
+        );
       case 'calls':
         return (
-          <div className="max-w-2xl space-y-5">
-            <CallAssistant {...callProps} />
-            <ActivityLog logs={activityLogs} onClear={() => setActivityLogs([])} />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7">
+              <CallAssistant {...callProps} />
+            </div>
+            <div className="lg:col-span-5">
+              <ActivityLog logs={activityLogs} onClear={() => setActivityLogs([])} />
+            </div>
           </div>
         );
       case 'settings':
@@ -549,7 +557,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-slate-100 flex">
+    <div className="min-h-screen bg-canvas text-zinc-100 flex">
       <Sidebar
         activeView={activeView}
         onSelectView={setActiveView}
@@ -560,6 +568,7 @@ export default function App() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <Header
+          activeView={activeView}
           assistantActive={assistantActive}
           cameraStatus={cameraStatus}
           backendStatus={backendStatus}
@@ -567,22 +576,24 @@ export default function App() {
           onOpenSettings={() => setActiveView('settings')}
         />
 
-        <main className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4">
-          {backendStatus === 'offline' && backendError && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
-              <span>
-                Backend API unavailable: <span className="text-rose-300">{backendError}</span>
-              </span>
-              <button
-                type="button"
-                onClick={loadBackendState}
-                className="rounded-lg border border-rose-400/30 bg-rose-500/15 px-3 py-1 font-medium text-rose-100 hover:bg-rose-500/25 transition-colors"
-              >
-                Retry Connection
-              </button>
-            </div>
-          )}
-          {renderContent()}
+        <main className="flex-1 p-4 sm:p-6 lg:p-7 overflow-y-auto">
+          <div className="mx-auto w-full max-w-[1440px] space-y-5">
+            {backendStatus === 'offline' && backendError && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-2.5 text-[12px] text-rose-200">
+                <span>
+                  Backend API unavailable: <span className="text-rose-300/90">{backendError}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={loadBackendState}
+                  className="btn-danger px-3 py-1"
+                >
+                  Retry Connection
+                </button>
+              </div>
+            )}
+            {renderContent()}
+          </div>
         </main>
       </div>
     </div>

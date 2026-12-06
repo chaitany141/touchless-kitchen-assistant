@@ -23,10 +23,9 @@ app = FastAPI(
         "Handles configuration, logical session lifecycle, and static SPA serving."
     ),
 )
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=config.cors_origin_list,
+    allow_origins=["https://touchless-kitchen-assistant-1.onrender.com"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
